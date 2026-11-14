@@ -1,137 +1,50 @@
-# Conan 2 Playground mit Artifactory Upload & Lockfiles
+# Conan Playground
 
-Dieses Repo ist ein **modernes Conan‑2 Setup** mit:
+![Conan 2](https://img.shields.io/badge/Conan-2-6699cb)
+![CMake 3.23+](https://img.shields.io/badge/CMake-3.23%2B-064f8c)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-- **Eigenen Conan‑Paketen** (Beispiele: `hello/0.1.0`, `adder/0.1.0`)
-- **Consumer‑C++‑Projekt** (CMake + Conan 2: `CMakeToolchain` + `CMakeDeps`)
-- **Linux & Windows Scripts** (Bash + PowerShell)
-- **Lockfiles** für reproduzierbare Graphen
-- **Upload/Download via Artifactory** (Token-basiert, CI‑Release Workflow)
-- **Optionale lokale Remotes**
-  - schnell: `conan_server` (für Tests)
-  - empfohlen: Artifactory CE for C/C++ (Docker)
+A Conan 2 setup for C++ with own packages, a CMake consumer, lockfiles and uploads to Artifactory. Every step has a Bash script for Linux and macOS and a PowerShell script for Windows.
 
-> Hinweis: `conan_server` ist primär für Tests gedacht; für Teams/produktiven Betrieb wird Artifactory empfohlen.
+The repository contains two example packages, `hello/0.1.0` and `adder/0.1.0`, and a consumer in `apps/consumer` that uses them through `CMakeToolchain` and `CMakeDeps`. Profiles and remotes live in the repository and are installed with `conan config install`. A local remote runs either as `conan_server` for quick tests or as Artifactory CE for C/C++ in Docker, which is the better choice for teams.
 
----
+## Requirements
 
-## Voraussetzungen
+- Python 3.8 or later and Conan 2 (`pip install conan`)
+- CMake 3.23 or later for the preset workflow
+- GCC or Clang on Linux, Visual Studio (MSVC) on Windows
 
-- Python 3.8+ (für Conan 2)
-- Conan 2 (`pip install conan`)
-- CMake **>= 3.23** (Preset‑Flow)
-- Compiler:
-  - Linux: GCC/Clang
-  - Windows: Visual Studio (MSVC)
+## Quick start without a server
 
----
+| Step | Linux and macOS | Windows |
+|---|---|---|
+| Create profiles | `./scripts/init_profiles.sh` | `./scripts/init_profiles.ps1` |
+| Build the packages | `./scripts/build_all_packages.sh` | `./scripts/build_all_packages.ps1` |
+| Build the consumer from the local cache | `./scripts/build_consumer.sh` | `./scripts/build_consumer.ps1` |
 
-## Quickstart (ohne eigenen Server)
-
-### Profile erstellen
-
-Linux/macOS:
+## Configuration in the repository
 
 ```bash
-./scripts/init_profiles.sh
+./scripts/install_conan_config.sh     # Windows: ./scripts/install_conan_config.ps1
 ```
 
-Windows (PowerShell):
+The profile `common` sets Ninja as the CMake generator and pulls `cmake` and `ninja` as `tool_requires` through Conan.
 
-```powershell
-./scripts/init_profiles.ps1
-```
+## Lockfiles
 
-### Pakete lokal bauen
-
-Linux/macOS:
+A lockfile pins the dependency graph including revisions, so a later build resolves the same packages.
 
 ```bash
-./scripts/build_all_packages.sh
-```
-
-Windows:
-
-```powershell
-./scripts/build_all_packages.ps1
-```
-
-### Consumer bauen (nutzt lokale Conan-Cache-Binaries)
-
-Linux/macOS:
-
-```bash
-./scripts/build_consumer.sh
-```
-
-Windows:
-
-```powershell
-./scripts/build_consumer.ps1
-```
-
----
-
-## Repo-managed Conan Config (Profiles/Remotes)
-
-Für reproduzierbare Builds empfiehlt Conan, eigene Profile im Repo zu pflegen und per `conan config install` zu verteilen.
-
-Installiere die Repo-Config:
-
-Linux/macOS:
-
-```bash
-./scripts/install_conan_config.sh
-```
-
-Windows:
-
-```powershell
-./scripts/install_conan_config.ps1
-```
-
-Das Profil `common`:
-
-- setzt den CMake-Generator auf **Ninja**
-- zieht **cmake** und **ninja** als `tool_requires` (Build‑Tools) über Conan
-
----
-
-## Lockfiles (reproduzierbare Dependency Graphs)
-
-Lockfiles pinnen den Graph (inkl. revisions), damit Builds später reproduzierbar bleiben.
-
-Linux/macOS:
-
-```bash
-./scripts/lock_consumer.sh
-```
-
-Windows:
-
-```powershell
-./scripts/lock_consumer.ps1
-```
-
-Anwenden eines Lockfiles:
-
-```powershell
+./scripts/lock_consumer.sh            # Windows: ./scripts/lock_consumer.ps1
 cd apps/consumer
 conan install . -of build -s build_type=Release --lockfile=../../locks/consumer_release.lock --build=missing
 cmake --preset conan-release
 cmake --build --preset conan-release
 ```
 
----
+## Upload to Artifactory
 
-## Artifactory Upload (Tokens)
-
-1) `.env.example` nach `.env` kopieren und Variablen setzen (oder direkt in der Shell/CI setzen)
-2) Remote hinzufügen + Login
-3) Pakete bauen
-4) Upload ausführen
-
-Linux/macOS:
+Copy `.env.example` to `.env` and set the variables, or set them in the shell or in CI. Then add the remote, log in, build and upload.
 
 ```bash
 source .env
@@ -140,22 +53,11 @@ source .env
 ./scripts/upload_internal.sh artifactory
 ```
 
-Windows:
+On Windows the scripts end in `.ps1`, and the upload takes `-RemoteName artifactory`. Details are in [docs/artifactory.md](docs/artifactory.md).
 
-```powershell
-# env vars setzen (z.B. im Terminal oder CI)
-./scripts/remote_add_artifactory.ps1
-./scripts/build_all_packages.ps1
-./scripts/upload_internal.ps1 -RemoteName artifactory
-```
+## Local remote
 
-Mehr Details: `docs/artifactory.md`.
-
----
-
-## Lokale Remote starten (Option A): conan_server (schnell, für Tests)
-
-Linux/macOS:
+For quick tests `conan_server` is enough. Its default user and password are `demo/demo`, set in `tools/conan_server/server.conf`.
 
 ```bash
 ./scripts/server_conan_server.sh
@@ -163,29 +65,13 @@ Linux/macOS:
 ./scripts/upload_internal.sh local
 ```
 
-Windows:
-
-```powershell
-./scripts/server_conan_server.ps1
-./scripts/remote_add_local.ps1
-./scripts/upload_internal.ps1 -RemoteName local
-```
-
-Default User/Passwort: `demo/demo` (siehe `tools/conan_server/server.conf`)
-
----
-
-## Lokale Remote starten (Option B): Artifactory CE for C/C++ (empfohlen)
+Artifactory CE for C/C++ starts with Docker Compose.
 
 ```bash
 docker compose -f tools/artifactory/docker-compose.yml up -d
 ```
 
----
-
-## Conan-Pakete in einem CMake-Projekt verwenden (Consumer-Pattern)
-
-Im Consumer (`apps/consumer`):
+## Using the packages in a CMake project
 
 ```bash
 cd apps/consumer
@@ -194,4 +80,8 @@ cmake --preset conan-release
 cmake --build --preset conan-release
 ```
 
-Wenn du statt Cache aus Artifactory ziehen willst, stelle sicher, dass Artifactory als Remote vorhanden ist und in der Remote-Reihenfolge passend steht (`conan remote list`).
+To pull from Artifactory instead of the local cache, add it as a remote and check its position with `conan remote list`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
