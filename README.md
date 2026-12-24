@@ -6,6 +6,8 @@
 
 A Conan 2 setup for C++ with own packages, a CMake consumer, lockfiles and uploads to Artifactory. Every step has a Bash script for Linux and macOS and a PowerShell script for Windows.
 
+[DockerPlayground](https://github.com/BenBotsch/DockerPlayground) uses Conan 2 for a C++20 build in Docker on Linux and Windows. More of my projects are on [my portfolio](https://portfolio.bennybotsch.workers.dev/en/).
+
 The repository contains two example packages, `hello/0.1.0` and `adder/0.1.0`, and a consumer in `apps/consumer` that uses them through `CMakeToolchain` and `CMakeDeps`. Profiles and remotes live in the repository and are installed with `conan config install`. A local remote runs either as `conan_server` for quick tests or as Artifactory CE for C/C++ in Docker, which is the better choice for teams.
 
 ## Requirements
