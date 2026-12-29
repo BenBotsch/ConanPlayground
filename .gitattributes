@@ -1,0 +1,4 @@
+# Conan computes recipe revisions from the file contents. With the same line endings everywhere,
+# Linux and Windows get the same revisions and can share the lockfiles.
+* text=auto eol=lf
+*.cmd text eol=crlf

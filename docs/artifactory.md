@@ -26,8 +26,8 @@ Linux/macOS:
 
 Windows:
 
-```powershell
-./scripts/remote_add_artifactory.ps1
+```bat
+scripts\remote_add_artifactory.cmd
 ```
 
 ## Upload

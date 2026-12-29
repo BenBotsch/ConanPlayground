@@ -83,3 +83,6 @@ conan_cache_data/
 .env
 .env.*
 !.env.example
+
+# Written by conan_server on its first start
+tools/conan_server/version.txt
