@@ -2,12 +2,20 @@
 setlocal
 
 REM ------------------------------------------------------------
+REM .env laden
+REM ------------------------------------------------------------
+call "%~dp0load_env.cmd"
+
+REM ------------------------------------------------------------
 REM Nexus Konfiguration
 REM ------------------------------------------------------------
 set REMOTE_NAME=nexus
 set REMOTE_URL=http://localhost:8084/repository/conan-hosted
-set NEXUS_USER=admin
-set NEXUS_PASSWORD=a8a54255-d455-49b3-9bfd-6ca9dc49fc93
+if "%NEXUS_USER%"=="" set NEXUS_USER=admin
+if "%NEXUS_PASSWORD%"=="" (
+    echo ERROR: Set NEXUS_PASSWORD
+    exit /b 1
+)
 
 echo Using remote: %REMOTE_NAME%
 echo Remote URL: %REMOTE_URL%
